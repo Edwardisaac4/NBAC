@@ -18,6 +18,7 @@ const NAV_LINKS = [
   // { label: "Program", href: "/program" },
   // { label: "AeroLab", href: "/aerolab" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Hotels", href: "/hotels" },
   { label: "Contact", href: "/contact" },
 ]
 
@@ -42,6 +43,7 @@ export function Navbar() {
     if (pathname === '/aerolab' || pathname?.startsWith('/aerolab/')) return 'AeroLab'
     if (pathname === '/exhibitors' || pathname?.startsWith('/exhibitors/')) return 'Exhibitors'
     if (pathname === '/gallery' || pathname?.startsWith('/gallery/')) return 'Gallery'
+    if (pathname === '/hotels') return 'Hotels'
     return 'Home'
   }, [pathname])
 
@@ -117,7 +119,7 @@ export function Navbar() {
               priority
             />
           </div>
-          <div className="flex lg:hidden xl:flex flex-col leading-[1.05] select-none">
+          <div className="flex flex-col leading-[1.05] select-none">
             <span className="font-sans text-[8px] md:text-[9px] font-bold text-nbac-gold uppercase tracking-wider">
               Nigerian
             </span>

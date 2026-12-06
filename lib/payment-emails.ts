@@ -1,4 +1,5 @@
 import { formatUsd, formatNgn } from '@/lib/pricing'
+import { absoluteUrl } from '@/lib/site'
 
 /**
  * Delegate-facing payment email templates.
@@ -92,7 +93,7 @@ export function shell(inner: string, desk = 'delegate desk'): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${BORDER};border-radius:12px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
 <tr><td style="background:${INK};padding:20px 28px;">
   <div style="color:${GOLD};font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">NBAC 2027</div>
-  <div style="color:#ffffff;font-size:13px;margin-top:4px;">Nigeria Business Aviation Conference &middot; 4&ndash;5 May 2027 &middot; Lagos</div>
+  <div style="color:#ffffff;font-size:13px;margin-top:4px;">Nigeria Business Aviation Conference &middot; 5&ndash;6 May 2027 &middot; Lagos</div>
 </td></tr>
 ${inner}
 <tr><td style="padding:20px 28px;background:${CANVAS};border-top:1px solid ${BORDER};">
@@ -127,6 +128,7 @@ export function registrationReceivedEmail(data: RegistrationEmailData) {
   const amountText = formatUsd(expectedTotal)
   const ngnText = expectedTotalNgn ? formatNgn(expectedTotalNgn) : null
   const firstName = greetingName(name)
+  const hotelsUrl = absoluteUrl('/hotels')
 
   const inner = `
 <tr><td style="padding:28px 28px 8px;">
@@ -176,6 +178,10 @@ export function registrationReceivedEmail(data: RegistrationEmailData) {
     This price is held until <strong style="color:${BODY};">${formatDeadline(paymentDeadline)}</strong>.
     Your official NBAC confirmation and delegate pass are issued within one business day of payment being confirmed by our finance desk.
   </p>
+  <p style="margin:14px 0 0;color:${MUTED};font-size:12px;line-height:1.6;">
+    Travelling to Lagos? We have agreed room rates at partner hotels in Ikeja GRA:
+    <a href="${hotelsUrl}" style="color:${MUTED};">${hotelsUrl}</a>
+  </p>
 </td></tr>`
 
   const text = [
@@ -202,6 +208,8 @@ export function registrationReceivedEmail(data: RegistrationEmailData) {
     ``,
     `This price is held until ${formatDeadline(paymentDeadline)}.`,
     `Your pass is issued within one business day of payment being confirmed.`,
+    ``,
+    `Travelling to Lagos? We have agreed room rates at partner hotels in Ikeja GRA: ${hotelsUrl}`,
   ].join('\n')
 
   return {

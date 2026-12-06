@@ -8,8 +8,8 @@ export function EventJsonLd() {
     description:
       "West Africa's premier business aviation conference bringing " +
       "together operators, regulators, financiers, and innovators.",
-    startDate:           '2027-05-04',
-    endDate:             '2027-05-05',
+    startDate:           '2027-05-05',
+    endDate:             '2027-05-06',
     eventStatus:         'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: {

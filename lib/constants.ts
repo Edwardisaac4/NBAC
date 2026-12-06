@@ -123,6 +123,7 @@ export const NAV_LINKS = [
   // { label: "Program", href: "/program" },
   // { label: "AeroLab", href: "/aerolab" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Hotels", href: "/hotels" },
   { label: "Contact", href: "/contact" },
 ];
 
