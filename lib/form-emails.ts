@@ -12,6 +12,14 @@ import {
   CANVAS,
 } from '@/lib/payment-emails'
 import { absoluteUrl } from '@/lib/site'
+import {
+  ANY_HOTEL_LABEL,
+  TRAVEL_DESK_EMAIL,
+  findHotel,
+  formatStayDate,
+  stayNights,
+  type HotelEnquiry,
+} from '@/lib/hotels'
 
 /**
  * Emails for the site's forms, all sent through Resend.
@@ -29,6 +37,7 @@ export const SENDERS = {
   sponsor: 'NBAC 2027 Partnerships',
   aerolab: 'NBAC 2027 AeroLab',
   media: 'NBAC 2027 Media Desk',
+  travel: 'NBAC 2027 Travel Desk',
 } as const
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -68,6 +77,8 @@ export interface TeamAlert {
   adminPath?: string
   /** The submitter's email: pressing Reply in the team inbox goes to them. */
   replyTo: string
+  /** Inbox to alert. Defaults to CONTACT_ALERT_EMAIL. */
+  to?: string
   /** Resend tag value, e.g. "contact_alert". */
   tag: string
   logContext: string
@@ -136,7 +147,7 @@ ${adminUrl ? `<tr><td style="padding:0 28px 8px;">
 export async function sendTeamAlert(
   alert: TeamAlert,
 ): Promise<{ success: boolean; id?: string; error?: string }> {
-  const to = process.env.CONTACT_ALERT_EMAIL?.trim()
+  const to = alert.to?.trim() || process.env.CONTACT_ALERT_EMAIL?.trim()
   if (!to) {
     console.error(`[Resend][${alert.logContext}] ✗ CONTACT_ALERT_EMAIL is not set. Team alert not sent.`)
     return { success: false, error: 'CONTACT_ALERT_EMAIL is not configured' }
@@ -326,6 +337,157 @@ export function aerolabApplicationReceivedEmail(data: AeroLabReceivedData) {
   return {
     subject: `AeroLab 2027 application received [${data.reference}]`,
     html: shell(inner, 'AeroLab team'),
+    text,
+  }
+}
+
+// ─── Hotel reservation enquiry ──────────────────────────────────────
+
+export interface HotelEnquiryEmailData {
+  reference: string
+  enquiry: HotelEnquiry
+}
+
+function hotelStay(e: HotelEnquiry) {
+  const nights = stayNights(e.checkIn, e.checkOut) ?? 0
+  return {
+    hotelName: findHotel(e.hotelId)?.name ?? ANY_HOTEL_LABEL,
+    checkIn: formatStayDate(e.checkIn),
+    checkOut: `${formatStayDate(e.checkOut)} (${nights} night${nights === 1 ? '' : 's'})`,
+  }
+}
+
+/**
+ * The enquiry as it reaches the travel desk. Reply-To is the guest, so the
+ * desk answers by pressing Reply.
+ */
+export function hotelEnquiryAlert({ reference, enquiry: e }: HotelEnquiryEmailData, to: string): TeamAlert {
+  const stay = hotelStay(e)
+  return {
+    to,
+    subject: `Hotel enquiry: ${stay.hotelName} — ${e.fullName} (${reference})`,
+    heading: 'New hotel reservation enquiry',
+    fields: [
+      ['Reference', reference],
+      ['Name', e.fullName],
+      ['Organisation', e.organisation],
+      ['Email', e.email],
+      ['Phone / WhatsApp', e.phone],
+      ['Hotel', stay.hotelName],
+      ['Room type', e.roomType],
+      ['Check-in', stay.checkIn],
+      ['Check-out', stay.checkOut],
+      ['Rooms', e.rooms],
+      ['Delegates', e.delegates],
+      ['Occupancy', e.occupancy],
+    ],
+    notes: [
+      ['Guest names', e.guestNames],
+      ['Special requests', e.specialRequests],
+    ],
+    replyTo: e.email,
+    tag: 'hotel_enquiry_alert',
+    logContext: 'hotel-enquiry-desk',
+  }
+}
+
+/**
+ * The guest's copy of their enquiry, sent once the travel desk has it: every
+ * field exactly as they filled it in, so they can check what the desk has.
+ */
+export function hotelEnquiryReceivedEmail({ reference, enquiry: e }: HotelEnquiryEmailData) {
+  const firstName = greetingName(e.fullName)
+  const stay = hotelStay(e)
+  const hotelsUrl = absoluteUrl('/hotels')
+
+  const yourDetails: AlertField[] = [
+    ['Full name', e.fullName],
+    ['Organisation', e.organisation],
+    ['Email', e.email],
+    ['Phone / WhatsApp', e.phone],
+  ]
+  const yourBooking: AlertField[] = [
+    ['Hotel', stay.hotelName],
+    ['Room type', e.roomType],
+    ['Check-in', stay.checkIn],
+    ['Check-out', stay.checkOut],
+    ['Number of rooms', e.rooms],
+    ['Number of delegates', e.delegates],
+    ['Occupancy', e.occupancy],
+  ]
+  const longAnswers: AlertField[] = [
+    ['Guest names', e.guestNames],
+    ['Special requests', e.specialRequests],
+  ]
+
+  const sectionLabel = (label: string) =>
+    `<div style="color:${MUTED};font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin:0 0 6px;">${label}</div>`
+  const table = (fields: AlertField[], first = '') => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${BORDER};border-radius:10px;padding:4px 16px;margin-bottom:20px;">
+    ${first}${fields.map(([label, value]) => row(esc(label), esc(display(value)))).join('')}
+  </table>`
+  const blocks = longAnswers
+    .map(([label, value]) => `
+  ${sectionLabel(esc(label))}
+  <div style="border:1px solid ${BORDER};border-radius:8px;padding:12px 14px;margin-bottom:20px;color:${BODY};font-size:14px;line-height:1.6;white-space:pre-wrap;">${esc(display(value))}</div>`)
+    .join('')
+
+  const inner = `
+<tr><td style="padding:28px 28px 8px;">
+  <p style="margin:0 0 14px;color:${BODY};font-size:15px;line-height:1.6;">
+    Hello ${esc(firstName)},
+  </p>
+  <p style="margin:0 0 20px;color:${BODY};font-size:15px;line-height:1.6;">
+    Thank you. Your reservation enquiry has been sent to the NBAC travel desk at
+    <strong style="color:${INK};">${esc(TRAVEL_DESK_EMAIL)}</strong>. Here is everything you sent us.
+  </p>
+
+  ${sectionLabel('Your booking')}
+  ${table(yourBooking, row('Reference', `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(reference)}</span>`, { strong: true, color: INK }))}
+  ${sectionLabel('Your details')}
+  ${table(yourDetails)}
+  ${blocks}
+
+  <div style="background:#fdf8ef;border-left:3px solid ${GOLD};padding:14px 16px;border-radius:0 6px 6px 0;margin-bottom:8px;">
+    <div style="color:${INK};font-size:13px;font-weight:700;margin-bottom:6px;">What happens next</div>
+    <div style="color:${BODY};font-size:13px;line-height:1.65;">
+      We check availability with the hotel and confirm your room and rate, then send you the payment
+      details. Your booking is guaranteed once payment is made. Rates and terms for each hotel are at
+      <a href="${hotelsUrl}" style="color:${BODY};">${hotelsUrl}</a>.
+    </div>
+  </div>
+</td></tr>
+<tr><td style="padding:12px 28px 28px;">
+  <p style="margin:0;color:${MUTED};font-size:12px;line-height:1.6;">
+    Need to change something? Reply to this email with your reference and the travel desk will update your enquiry.
+  </p>
+</td></tr>`
+
+  const text = [
+    `Hello ${firstName},`,
+    ``,
+    `Thank you. Your reservation enquiry has been sent to the NBAC travel desk at`,
+    `${TRAVEL_DESK_EMAIL}. Here is everything you sent us.`,
+    ``,
+    `YOUR BOOKING`,
+    `Reference: ${reference}`,
+    ...yourBooking.map(([label, value]) => `${label}: ${display(value)}`),
+    ``,
+    `YOUR DETAILS`,
+    ...yourDetails.map(([label, value]) => `${label}: ${display(value)}`),
+    ...longAnswers.flatMap(([label, value]) => [``, `${label.toUpperCase()}:`, display(value)]),
+    ``,
+    `WHAT HAPPENS NEXT`,
+    `We check availability with the hotel and confirm your room and rate, then send you the`,
+    `payment details. Your booking is guaranteed once payment is made.`,
+    `Rates and terms for each hotel: ${hotelsUrl}`,
+    ``,
+    `Need to change something? Reply to this email with your reference.`,
+  ].join('\n')
+
+  return {
+    subject: `Your NBAC 2027 hotel enquiry [${reference}]`,
+    html: shell(inner, 'travel desk'),
     text,
   }
 }

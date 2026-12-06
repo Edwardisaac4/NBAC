@@ -120,31 +120,25 @@ Make sure to visit their team during the networking sessions.
   {
     id: 'tpl_hotel_rates',
     name: 'Partner Hotels & Negotiated Rates',
-    description: 'Advisory for hotel partners, negotiated rates, and shuttle arrangements.',
-    title: 'Exclusive Delegate Rates Secured at Partner Five-Star Hotels',
+    description: 'Announcement of the partner hotels, their NBAC room rates and how to book.',
+    title: 'NBAC Room Rates Agreed at Partner Hotels in Ikeja GRA',
     type: 'Announcement',
     body: `# Accommodation & Partner Hotels
 
-To ensure a seamless experience for all international and out-of-town attendees, NBAC has partnered with Lagos's leading five-star hotels to offer discounted room rates and dedicated concierge services.
+NBAC has agreed preferential room rates with partner hotels in Ikeja GRA, a short drive from Murtala Muhammed International Airport. Rates are per room, per night, and subject to availability, so we recommend booking early.
 
-## Confirmed Partner Hotels
+## Partner Hotels
 
-### 1. Eko Hotels & Suites (Venue Hotel)
-* **Discount Rate:** 15% off Classic and Signature Suites
-* **Promo Code:** \`NBAC2026-EKO\`
-* **Benefits:** Immediate access to conference halls, complementary spa amenities.
+### Radisson Blu Hotel, Lagos Ikeja
+* **NBAC rate:** from ₦350,000 per night, with breakfast, Wi-Fi and parking included
+* **Booking code:** \`NBAC 2027\`
+* **Book by:** 5 March 2027
 
-### 2. The Wheatbaker Ikoyi (Boutique Partner)
-* **Discount Rate:** 20% off Executive Rooms
-* **Promo Code:** \`NBAC2026-TWB\`
-* **Benefits:** 15-minute executive shuttle to venue, boutique privacy.
+### Silkwood Hotel Ikeja
+* **NBAC rate:** from ₦191,250 per night, bed and breakfast
+* **Booking:** through the NBAC travel desk
 
-### 3. Radisson Blu Anchorage (Waterfront Hotel)
-* **Discount Rate:** 18% off Superior Rooms
-* **Promo Code:** \`NBAC2026-RAD\`
-* **Benefits:** Complimentary water taxi transport to the conference docks.
-
-> **Booking Note:** To secure these negotiated rates, reservations must be completed through our partner links or via email before **October 15, 2026**.
+> **How to book:** See every room type, rate and condition, and send a reservation enquiry, at [nbac.com.ng/hotels](https://nbac.com.ng/hotels). You can also email the travel desk at travel@nbac.com.ng.
 `
   },
   {

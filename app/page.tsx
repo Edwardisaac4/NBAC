@@ -24,8 +24,8 @@ export default async function Home() {
     "@type": "Event",
     "name": "Nigerian Business Aviation Conference (NBAC) 2027",
     "description": "West Africa's premier business aviation conference combining elite panels, private aircraft displays, and high-level networking.",
-    "startDate": "2027-05-04T08:00:00+01:00",
-    "endDate": "2027-05-05T18:00:00+01:00",
+    "startDate": "2027-05-05T08:00:00+01:00",
+    "endDate": "2027-05-06T18:00:00+01:00",
     "eventStatus": "https://schema.org/EventScheduled",
     "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
     "location": {
