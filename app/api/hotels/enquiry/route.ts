@@ -93,7 +93,9 @@ export async function POST(request: Request) {
   if (problem) return NextResponse.json({ error: problem }, { status: 400 })
 
   // Counted only for enquiries that will send email, so a delegate fixing a
-  // typo is not locked out.
+  // typo is not locked out. The first x-forwarded-for value is safe to key on
+  // because Vercel, the outermost proxy, replaces any caller-sent header with
+  // the address it accepted the connection from. Revisit if a CDN goes in front.
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown-ip'
   if (isRateLimited(ip)) {
     return NextResponse.json(

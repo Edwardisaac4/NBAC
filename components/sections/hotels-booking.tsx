@@ -23,6 +23,7 @@ const STEPS = [
 export function HotelsBooking() {
   const [hotelId, setHotelId] = useState(PARTNER_HOTELS[0]?.id ?? ANY_HOTEL)
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const formPanelRef = useRef<HTMLDivElement>(null)
 
   // The photo outlives `photoOpen` so the lightbox keeps its image while it
   // animates closed.
@@ -38,7 +39,9 @@ export function HotelsBooking() {
   const enquireAbout = (id: string) => {
     setHotelId(id)
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById('enquire')?.scrollIntoView({
+    // The form panel, not the section: on one-column screens the section opens
+    // with the travel desk intro, which would push the name field off screen.
+    formPanelRef.current?.scrollIntoView({
       behavior: reduceMotion ? 'auto' : 'smooth',
       block: 'start',
     })
@@ -124,7 +127,10 @@ export function HotelsBooking() {
             </ol>
           </aside>
 
-          <div className="rounded-2xl border border-nbac-border bg-nbac-panel/60 backdrop-blur-xl p-6 md:p-8">
+          <div
+            ref={formPanelRef}
+            className="scroll-mt-24 rounded-2xl border border-nbac-border bg-nbac-panel/60 backdrop-blur-xl p-6 md:p-8"
+          >
             <HotelEnquiryForm
               hotelId={hotelId}
               onHotelChange={setHotelId}

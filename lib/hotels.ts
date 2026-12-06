@@ -164,14 +164,24 @@ export interface HotelEnquiry {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * YYYY-MM-DD as a UTC day number. Parsed by hand: new Date('2027-05-04')
- * is UTC but new Date('2027-05-04T00:00') is local time, and mixing the two
- * across a clock change gives a night count that is off by one.
+ * YYYY-MM-DD as a UTC day number, or null if it is not a real date. Parsed
+ * by hand: new Date('2027-05-04') is UTC but new Date('2027-05-04T00:00') is
+ * local time, and mixing the two across a clock change gives a night count
+ * that is off by one.
  */
 function dayNumber(value: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   if (!m) return null
-  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000
+  const year = Number(m[1])
+  const month = Number(m[2]) - 1
+  const day = Number(m[3])
+  const date = new Date(Date.UTC(year, month, day))
+  // Date.UTC rolls an impossible date over (31 February becomes 3 March), so
+  // the API would otherwise accept it and count the wrong nights.
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) {
+    return null
+  }
+  return date.getTime() / 86_400_000
 }
 
 /** Nights between check-in and check-out, or null if either date is missing. */
